@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>rumahsakti admin</title>
+    <link href="/ASSets/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+      :root {
+        --hacker-green: #00ff66;
+        --hacker-amber: #ffc107;
+        --hacker-red: #ff4d4d;
+        --hacker-surface: #0a0a0a;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #000;
+        color: var(--hacker-green);
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        display: flex;
+        flex-direction: column;
+        font-size: 0.7rem;
+        margin: 0;
+        overflow-x: hidden;
+      }
+
+      .navbar-hacker {
+        min-height: 12px;
+        padding-top: 0.03rem;
+        padding-bottom: 0.03rem;
+        font-size: 0.6rem;
+        background: #000;
+        border-bottom: 1px solid rgba(0, 255, 102, 0.35);
+      }
+
+      .navbar-hacker .navbar-brand,
+      .navbar-hacker .nav-link,
+      .navbar-hacker .navbar-text {
+        color: var(--hacker-green);
+      }
+
+      .navbar-hacker .navbar-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: lowercase;
+      }
+
+      .navbar-hacker .navbar-brand img {
+        height: 16px;
+        width: auto;
+      }
+
+      .navbar-updated {
+        color: #9ea5a1;
+        font-size: 0.55rem;
+        white-space: nowrap;
+      }
+
+      .hacker-btn {
+        color: var(--hacker-green);
+        border: 1px solid rgba(0, 255, 102, 0.6);
+        background: rgba(0, 255, 102, 0.08);
+        border-radius: 6px;
+        padding: 0.05rem 0.25rem;
+      }
+
+      .hacker-btn:focus,
+      .hacker-btn:hover {
+        color: #000;
+        background: var(--hacker-green);
+        border-color: var(--hacker-green);
+      }
+
+      .card-hacker {
+        background: var(--hacker-surface);
+        border: 1px solid rgba(0, 255, 102, 0.25);
+        box-shadow: 0 0 20px rgba(0, 255, 102, 0.06);
+      }
+
+      .card-hacker .card-body {
+        padding: 0.5rem;
+      }
+
+      .card-hacker .card-title {
+        color: var(--hacker-green);
+        text-transform: lowercase;
+        letter-spacing: 0.04em;
+      }
+
+      .form-control,
+      .form-select {
+        background: #020202;
+        color: var(--hacker-green);
+        border: 1px solid rgba(0, 255, 102, 0.3);
+        padding: 0.25rem 0.4rem;
+        font-size: 0.7rem;
+      }
+
+      label {
+        color: #9ea5a1;
+        font-size: 0.65rem;
+      }
+
+      .text-muted {
+        color: #9ea5a1 !important;
+      }
+
+      main.monitor-body {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+      }
+
+      .project-scroll {
+        max-height: calc(100vh - 70px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        width: 100%;
+        padding-right: 0;
+        padding-left: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-hacker">
+      <div class="container-fluid px-0">
+        <a style="font-size: 0.6rem !important;" class="navbar-brand" href="/">
+          <img src="/ASSets/logo_white.png" alt="rumahsakti logo">
+          <span>rumahsakti admin</span>
+        </a>
+        <span class="navbar-updated ms-2">config</span>
+        <a class="btn hacker-btn ms-auto" href="/" aria-label="back to monitor">back</a>
+      </div>
+    </nav>
+
+    <main class="container-fluid monitor-body flex-grow-1">
+      <div class="row w-100 justify-content-center g-0">
+        <div class="col-12 col-md-6 col-xl-5">
+          <div class="project-scroll" id="admin-root">
+            <div class="card card-hacker mb-2">
+              <div class="card-body">
+                <h6 class="card-title mb-2">auth</h6>
+                <div class="row g-1 align-items-end">
+                  <div class="col-8">
+                    <label class="form-label" for="admin-password">password</label>
+                    <input id="admin-password" class="form-control" type="password" placeholder="enter admin password">
+                  </div>
+                  <div class="col-4 d-flex align-items-end">
+                    <button class="btn hacker-btn w-100" id="save-password">save</button>
+                  </div>
+                </div>
+                <small class="text-muted">stored in sessionStorage only.</small>
+              </div>
+            </div>
+
+            <div class="card card-hacker mb-2">
+              <div class="card-body">
+                <h6 class="card-title mb-2">add project</h6>
+                <div class="row g-1 align-items-end">
+                  <div class="col-5">
+                    <label class="form-label" for="new-project-name">name</label>
+                    <input id="new-project-name" class="form-control" type="text" placeholder="project name">
+                  </div>
+                  <div class="col-4">
+                    <label class="form-label" for="new-project-icon">emoji/icon</label>
+                    <input id="new-project-icon" class="form-control" type="text" placeholder="e.g. 🛰️">
+                  </div>
+                  <div class="col-3 d-flex align-items-end">
+                    <button class="btn hacker-btn w-100" id="add-project">add</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="projects-list"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const passwordInput = document.getElementById("admin-password");
+      const savePasswordBtn = document.getElementById("save-password");
+      const addProjectBtn = document.getElementById("add-project");
+      const newProjectName = document.getElementById("new-project-name");
+      const newProjectIcon = document.getElementById("new-project-icon");
+      const projectsList = document.getElementById("projects-list");
+
+      const passwordStoreKey = "rumahsakti-admin-password";
+      passwordInput.value = sessionStorage.getItem(passwordStoreKey) || "";
+
+      function authHeaders() {
+        const pwd = sessionStorage.getItem(passwordStoreKey) || "";
+        return { "x-admin-password": pwd };
+      }
+
+      savePasswordBtn.addEventListener("click", () => {
+        sessionStorage.setItem(passwordStoreKey, passwordInput.value.trim());
+        loadProjects();
+      });
+
+      addProjectBtn.addEventListener("click", async () => {
+        const name = newProjectName.value.trim();
+        const icon = newProjectIcon.value.trim() || null;
+        if (!name) return;
+        await fetch("/api/admin/projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({ name, icon }),
+        });
+        newProjectName.value = "";
+        newProjectIcon.value = "";
+        loadProjects();
+      });
+
+      async function loadProjects() {
+        projectsList.innerHTML = '<div class="text-muted px-2">loading...</div>';
+        const res = await fetch("/api/admin/projects", { headers: authHeaders() });
+        if (!res.ok) {
+          projectsList.innerHTML = '<div class="text-danger px-2">auth failed or server error</div>';
+          return;
+        }
+        const data = await res.json();
+        const projects = data.projects || [];
+        const pieces = projects.map((p) => renderProjectCard(p));
+        projectsList.innerHTML = pieces.join("");
+        projects.forEach((p) => attachProjectHandlers(p.id));
+      }
+
+      function renderProjectCard(project) {
+        return `
+          <div class="card card-hacker mb-2" data-project="${project.id}" data-name="${project.name}" data-icon="${project.icon || ""}">
+            <div class="card-body">
+              <div class="d-flex align-items-center justify-content-between mb-2">
+                <h6 class="card-title mb-0">${project.icon ? project.icon + " " : ""}${project.name}</h6>
+                <div class="d-flex gap-1">
+                  <button class="btn hacker-btn btn-sm edit-project" data-id="${project.id}">edit</button>
+                  <button class="btn hacker-btn btn-sm delete-project" data-id="${project.id}">delete</button>
+                </div>
+              </div>
+              <div class="mb-2" id="services-${project.id}">
+                <div class="text-muted">loading services...</div>
+              </div>
+              ${renderAddServiceForm(project.id)}
+            </div>
+          </div>
+        `;
+      }
+
+      function renderAddServiceForm(projectId) {
+        return `
+          <div class="border-top border-secondary pt-2 mt-2">
+            <div class="row g-1">
+              <div class="col-12">
+                <label class="form-label">name</label>
+                <input class="form-control" data-field="name" data-project="${projectId}" placeholder="service name">
+              </div>
+              <div class="col-12">
+                <label class="form-label">url</label>
+                <input class="form-control" data-field="url" data-project="${projectId}" placeholder="https://...">
+              </div>
+              <div class="col-6">
+                <label class="form-label">expected code</label>
+                <input class="form-control" data-field="code" data-project="${projectId}" value="200" type="number">
+              </div>
+              <div class="col-6">
+                <label class="form-label">timeout (ms)</label>
+                <input class="form-control" data-field="timeout" data-project="${projectId}" value="5000" type="number">
+              </div>
+              <div class="col-6">
+                <label class="form-label">slow threshold (ms)</label>
+                <input class="form-control" data-field="slow" data-project="${projectId}" value="3000" type="number">
+              </div>
+              <div class="col-6">
+                <label class="form-label">match type</label>
+                <select class="form-select" data-field="match" data-project="${projectId}">
+                  <option value="exact">exact</option>
+                  <option value="substring">substring</option>
+                  <option value="regex">regex</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="form-label">emoji/icon</label>
+                <input class="form-control" data-field="icon" data-project="${projectId}" placeholder="e.g. 🔌">
+              </div>
+              <div class="col-12">
+                <label class="form-label">expected response (optional)</label>
+                <input class="form-control" data-field="expected" data-project="${projectId}" placeholder="leave blank to skip body check">
+              </div>
+              <div class="col-12">
+                <button class="btn hacker-btn w-100 add-service" data-project="${projectId}">add service</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      function attachProjectHandlers(projectId) {
+        loadServices(projectId);
+
+        const card = document.querySelector(`[data-project="${projectId}"]`);
+        if (!card) return;
+        card.querySelector(".edit-project").addEventListener("click", async () => {
+          const currentName = card.dataset.name || card.querySelector(".card-title").textContent;
+          const newName = prompt("new project name", currentName);
+          const newIcon = prompt("emoji/icon (optional)", card.dataset.icon || "") || null;
+          if (!newName) return;
+          await fetch(`/api/admin/projects/${projectId}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json", ...authHeaders() },
+            body: JSON.stringify({ name: newName, icon: newIcon }),
+          });
+          loadProjects();
+        });
+        card.querySelector(".delete-project").addEventListener("click", async () => {
+          if (!confirm("delete project?")) return;
+          await fetch(`/api/admin/projects/${projectId}`, {
+            method: "DELETE",
+            headers: authHeaders(),
+          });
+          loadProjects();
+        });
+        card.querySelector(".add-service").addEventListener("click", async () => {
+          const fields = (name) =>
+            card.querySelector(`[data-field="${name}"][data-project="${projectId}"]`);
+          const name = fields("name").value.trim();
+          const url = fields("url").value.trim();
+          const expected_code = Number(fields("code").value || 200);
+          const timeout_ms = Number(fields("timeout").value || 5000);
+          const slow_threshold_ms = Number(fields("slow").value || 3000);
+          const match_type = fields("match").value;
+          const expected_response = fields("expected").value.trim() || null;
+          const icon = fields("icon").value.trim() || null;
+          if (!name || !url) return;
+          await fetch(`/api/admin/projects/${projectId}/services`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", ...authHeaders() },
+            body: JSON.stringify({
+              name,
+              url,
+              expected_code,
+              timeout_ms,
+              slow_threshold_ms,
+              match_type,
+              expected_response,
+              icon,
+            }),
+          });
+          loadServices(projectId);
+          fields("name").value = "";
+          fields("url").value = "";
+          fields("expected").value = "";
+          fields("icon").value = "";
+        });
+      }
+
+      async function loadServices(projectId) {
+        const slot = document.getElementById(`services-${projectId}`);
+        slot.innerHTML = '<div class="text-muted">loading...</div>';
+        const res = await fetch(`/api/admin/projects/${projectId}/services`, {
+          headers: authHeaders(),
+        });
+        if (!res.ok) {
+          slot.innerHTML = '<div class="text-danger">auth failed or server error</div>';
+          return;
+        }
+        const data = await res.json();
+        const services = data.services || [];
+        if (!services.length) {
+          slot.innerHTML = '<div class="text-muted">no services yet</div>';
+          return;
+        }
+        slot.innerHTML = services.map((s) => renderServiceRow(s, projectId)).join("");
+      }
+
+      function renderServiceRow(s, projectId) {
+        return `
+          <div class="border border-secondary rounded p-2 mb-1" data-service="${s.id}" data-icon="${s.icon || ""}" data-name="${s.name}" data-url="${s.url}">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div class="d-flex gap-1 align-items-center">
+                <strong>${s.icon ? s.icon + " " : ""}${s.name}</strong>
+                <span class="text-muted">(${s.url})</span>
+              </div>
+              <div class="d-flex gap-1">
+                <button class="btn hacker-btn btn-sm" onclick="editService(${s.id}, ${projectId})">edit</button>
+                <button class="btn hacker-btn btn-sm" onclick="deleteService(${s.id}, ${projectId})">del</button>
+              </div>
+            </div>
+            <div class="text-muted small">code ${s.expected_code} | ${s.match_type}${s.expected_response ? " | body set" : " | body ignored"} | slow>${s.slow_threshold_ms}ms | timeout ${s.timeout_ms}ms</div>
+          </div>
+        `;
+      }
+
+      window.editService = async (serviceId, projectId) => {
+        const row = document.querySelector(`[data-service="${serviceId}"]`);
+        const name = prompt("name", row?.dataset.name || "");
+        const url = prompt("url", row?.dataset.url || "");
+        const expected_code = Number(prompt("expected code", "200") || 200);
+        const match_type = prompt("match type exact|substring|regex", "exact") || "exact";
+        const expected_response = prompt("expected response (optional)", "") || null;
+        const timeout_ms = Number(prompt("timeout ms", "5000") || 5000);
+        const slow_threshold_ms = Number(prompt("slow threshold ms", "3000") || 3000);
+        const icon = prompt("emoji/icon (optional)", row?.dataset.icon || "") || null;
+        await fetch(`/api/admin/services/${serviceId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", ...authHeaders() },
+          body: JSON.stringify({
+            name,
+            url,
+            expected_code,
+            match_type,
+            expected_response,
+            timeout_ms,
+            slow_threshold_ms,
+            icon,
+          }),
+        });
+        loadServices(projectId);
+      };
+
+      window.deleteService = async (serviceId, projectId) => {
+        if (!confirm("delete service?")) return;
+        await fetch(`/api/admin/services/${serviceId}`, {
+          method: "DELETE",
+          headers: authHeaders(),
+        });
+        loadServices(projectId);
+      };
+
+      loadProjects();
+    </script>
+    <script src="/ASSets/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  </body>
+</html>

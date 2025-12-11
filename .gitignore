@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# environment
+.env
+
+# database
+data.sqlite
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# coverage / builds
+coverage/
+dist/

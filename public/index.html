@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>rumahsakti service monitoring</title>
+    <link href="/ASSets/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <style>
+      :root {
+        --hacker-green: #00ff66;
+        --hacker-amber: #ffc107;
+        --hacker-red: #ff4d4d;
+        --hacker-surface: #0a0a0a;
+      }
+
+      body {
+        min-height: 100vh;
+        background: #000;
+        color: var(--hacker-green);
+        font-family: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+        display: flex;
+        flex-direction: column;
+        font-size: 0.7rem;
+        margin: 0;
+        overflow-x: hidden;
+      }
+
+      .navbar-hacker {
+        min-height: 12px;
+        padding-top: 0.03rem;
+        padding-bottom: 0.03rem;
+        font-size: 0.6rem;
+        background: #000;
+        border-bottom: 1px solid rgba(0, 255, 102, 0.35);
+      }
+
+      .navbar-hacker .navbar-brand,
+      .navbar-hacker .nav-link,
+      .navbar-hacker .navbar-text {
+        color: var(--hacker-green);
+      }
+
+      .navbar-hacker .navbar-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+        text-transform: lowercase;
+      }
+
+      .navbar-hacker .navbar-brand img {
+        height: 16px;
+        width: auto;
+      }
+
+      .navbar-updated {
+        color: #9ea5a1;
+        font-size: 0.55rem;
+        white-space: nowrap;
+      }
+
+      .hacker-btn {
+        color: var(--hacker-green);
+        border: 1px solid rgba(0, 255, 102, 0.6);
+        background: rgba(0, 255, 102, 0.08);
+        border-radius: 6px;
+        padding: 0.05rem 0.25rem;
+      }
+
+      .hacker-btn:focus,
+      .hacker-btn:hover {
+        color: #000;
+        background: var(--hacker-green);
+        border-color: var(--hacker-green);
+      }
+
+      .card-hacker {
+        background: var(--hacker-surface);
+        border: 1px solid rgba(0, 255, 102, 0.25);
+        box-shadow: 0 0 20px rgba(0, 255, 102, 0.06);
+      }
+
+      .card-hacker .card-body {
+        padding: 0.5rem;
+      }
+
+      .card-hacker .card-title {
+        color: var(--hacker-green);
+        text-transform: lowercase;
+        letter-spacing: 0.04em;
+      }
+
+      .service {
+        --svc-color: var(--hacker-green);
+        border: 2px solid rgba(0, 255, 102, 0.3);
+        border-radius: 6px;
+        padding: 0.15rem 0.2rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #020202;
+        color: var(--svc-color);
+      }
+
+      @keyframes flash-change {
+        0% {
+          box-shadow: 0 0 0px rgba(0, 255, 102, 0.1);
+          transform: scale(1);
+        }
+        50% {
+          box-shadow: 0 0 12px rgba(0, 255, 102, 0.45);
+          transform: scale(1.02);
+        }
+        100% {
+          box-shadow: 0 0 0px rgba(0, 255, 102, 0.1);
+          transform: scale(1);
+        }
+      }
+
+      .service.flash {
+        animation: flash-change 0.8s ease-in-out 2;
+      }
+
+      @keyframes invert-flash {
+        0% {
+          color: var(--svc-color);
+          background: #020202;
+          border-color: var(--svc-color);
+        }
+        40% {
+          color: #000;
+          background: var(--svc-color);
+          border-color: var(--svc-color);
+        }
+        100% {
+          color: var(--svc-color);
+          background: #020202;
+          border-color: var(--svc-color);
+        }
+      }
+
+      .service.invert {
+        animation: invert-flash 1s ease-in-out 1;
+      }
+
+      .service.up {
+        --svc-color: var(--hacker-green);
+        color: var(--svc-color);
+        border-color: rgba(0, 255, 102, 0.6);
+      }
+
+      .service.warn {
+        --svc-color: var(--hacker-amber);
+        color: var(--svc-color);
+        border-color: rgba(255, 193, 7, 0.55);
+      }
+
+      .service.down {
+        --svc-color: var(--hacker-red);
+        color: var(--svc-color);
+        border-color: rgba(255, 77, 77, 0.6);
+      }
+
+      .service.unknown {
+        --svc-color: #9ea5a1;
+        color: var(--svc-color);
+        border-color: rgba(158, 165, 161, 0.5);
+      }
+
+      .service small {
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.49rem;
+      }
+
+      main.monitor-body {
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+        padding-left: 0.25rem;
+        padding-right: 0.25rem;
+      }
+
+      .project-scroll {
+        max-height: calc(100vh - 70px);
+        overflow-y: auto;
+        overflow-x: hidden;
+        width: 100%;
+        padding-right: 0;
+        padding-left: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-hacker">
+      <div class="container-fluid px-0">
+        <a style="font-size: 0.6rem !important;" class="navbar-brand" href="#">
+          <img src="/ASSets/logo_white.png" alt="rumahsakti logo">
+          <span>rumahsakti service monitoring</span>
+        </a>
+        <span class="navbar-updated ms-2">last updated (12s)</span>
+        <a class="btn hacker-btn ms-auto" href="/admin.html" aria-label="open settings">[...]</a>
+      </div>
+    </nav>
+
+    <main class="container-fluid monitor-body flex-grow-1">
+      <div class="row w-100 justify-content-center g-0">
+        <div class="col-12 col-md-6 col-xl-4">
+          <div id="net-status" class="text-muted px-2 pb-1" style="min-height: 16px;"></div>
+          <div class="project-scroll" id="projects-root">
+            <div class="text-muted px-2">loading...</div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      const root = document.getElementById("projects-root");
+      const updatedSpan = document.querySelector(".navbar-updated");
+      const netStatus = document.getElementById("net-status");
+      const FETCH_TIMEOUT_MS = 8000;
+      const WATCHDOG_INTERVAL_MS = 30000;
+      const STALE_DATA_MS = 5 * 60 * 1000;
+      let pollIntervalMs = 10000;
+      const retryIntervalMs = 15000;
+      let timer = null;
+      let lastStates = new Map();
+      let isFetching = false;
+      let lastAttemptAt = Date.now();
+      let lastSuccessAt = 0;
+      let nextDelayMs = pollIntervalMs;
+      let hasRenderedProjects = false;
+
+      function setNetStatus(text, tone = "muted") {
+        // Centralized status styling to keep copy compact.
+        const classes = {
+          good: "text-success px-2 pb-1",
+          warn: "text-warning px-2 pb-1",
+          bad: "text-danger px-2 pb-1",
+          muted: "text-muted px-2 pb-1",
+        };
+        netStatus.textContent = text;
+        netStatus.className = classes[tone] || classes.muted;
+      }
+
+      async function fetchWithTimeout(url, options = {}, timeoutMs = FETCH_TIMEOUT_MS) {
+        // Avoid hanging requests when the server is down or slow.
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal });
+        } finally {
+          clearTimeout(timeoutId);
+        }
+      }
+
+      function serviceBadge(state) {
+        if (state === "up") return "✅ up";
+        if (state === "warn") return "⚠️ slow";
+        if (state === "down") return "❌ down";
+        return "… unknown";
+      }
+
+      function renderProjects(projects) {
+        const nextStates = new Map();
+        if (!projects.length) {
+          root.innerHTML = '<div class="text-muted px-2">no projects yet</div>';
+          return;
+        }
+        root.innerHTML = projects
+          .map(
+            (p) => `
+          <div class="card card-hacker mb-2">
+            <div class="card-body">
+              <div class="row align-items-center g-1">
+                <div class="col-4">
+                  <h5 class="card-title mb-0"><b>${p.icon ? p.icon + " " : ""}${p.name}</b></h5>
+                </div>
+                <div class="col-8">
+                  <div class="row row-cols-2 g-1">
+                    ${p.services
+                      .map(
+                        (s) => renderServiceCol(s, nextStates)
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+        lastStates = nextStates;
+        hasRenderedProjects = true;
+      }
+
+      function renderServiceCol(service, nextStates) {
+        const key = `s-${service.id}`;
+        const prev = lastStates.get(key);
+        const changed = prev && prev !== service.status.state;
+        nextStates.set(key, service.status.state);
+        const flashClass = changed ? " flash invert" : "";
+        return `
+          <div class="col">
+            <div class="service ${service.status.state}${flashClass}">
+              <span>${service.icon ? service.icon + " " : ""}${service.name}</span>
+              <small>${serviceBadge(service.status.state)}</small>
+            </div>
+          </div>
+        `;
+      }
+
+      async function loadConfig() {
+        try {
+          const res = await fetchWithTimeout("/api/config");
+          if (res.ok) {
+            const data = await res.json();
+            pollIntervalMs = data.pollIntervalMs || pollIntervalMs;
+            nextDelayMs = pollIntervalMs;
+          }
+        } catch (err) {
+          // ignore
+        }
+      }
+
+      async function loadProjects() {
+        if (isFetching) return;
+        isFetching = true;
+        const res = await fetchWithTimeout("/api/projects");
+        if (!res.ok) throw new Error("bad response");
+        const data = await res.json();
+        renderProjects(data.projects || []);
+        const now = new Date();
+        updatedSpan.textContent = `last updated (${now.toLocaleTimeString()})`;
+        isFetching = false;
+      }
+
+      function scheduleNext(delayMs) {
+        // Always clear existing timers to avoid overlaps.
+        nextDelayMs = delayMs;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(poll, delayMs);
+      }
+
+      function handleNetworkError() {
+        if (!hasRenderedProjects) {
+          root.innerHTML = '<div class="text-danger px-2">failed to load data, retrying...</div>';
+        }
+        setNetStatus("disconnected - retrying...", "warn");
+        isFetching = false;
+        scheduleNext(retryIntervalMs);
+      }
+
+      async function poll(force = false) {
+        if (force) {
+          isFetching = false;
+        }
+        if (isFetching) return;
+        lastAttemptAt = Date.now();
+        try {
+          await loadProjects();
+          lastSuccessAt = Date.now();
+          setNetStatus("connected", "good");
+          scheduleNext(pollIntervalMs);
+        } catch {
+          handleNetworkError();
+        }
+      }
+
+      function startWatchdog() {
+        // Recovers if mobile timers are throttled or data stays stale.
+        setInterval(() => {
+          const now = Date.now();
+          const overdue = now - lastAttemptAt > nextDelayMs + 2000;
+          const staleData = lastSuccessAt && now - lastSuccessAt > STALE_DATA_MS;
+          if (!document.hidden && !isFetching && (overdue || staleData)) {
+            poll(true);
+          }
+        }, WATCHDOG_INTERVAL_MS);
+      }
+
+      async function start() {
+        setNetStatus("connecting...", "warn");
+        await loadConfig();
+        startWatchdog();
+        poll();
+      }
+
+      start();
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          poll(true);
+        }
+      });
+
+      window.addEventListener("online", () => {
+        setNetStatus("back online - syncing...", "warn");
+        poll(true);
+      });
+
+      window.addEventListener("offline", () => {
+        setNetStatus("offline - retrying...", "warn");
+      });
+
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("/sw.js").catch(() => {});
+        navigator.serviceWorker.addEventListener("message", (event) => {
+          if (event.data === "offline") {
+            setNetStatus("offline - retrying...", "warn");
+            scheduleNext(retryIntervalMs);
+          }
+          if (event.data === "online") {
+            setNetStatus("connected", "good");
+          }
+        });
+      }
+    </script>
+    <script src="/ASSets/bootstrap.bundle.min.js" integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+  </body>
+</html>
